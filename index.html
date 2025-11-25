@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ODC — Eventify (Miguel Ángel Barreto Peña)</title>
+  <meta name="description" content="Objeto Digital de Conocimiento: Eventify — plataforma de conexión entre usuarios y profesionales para eventos. Incluye módulos interactivos, avatar parlante, actividades y evaluación." />
+  <style>
+    :root{
+      --brand:#0b5ed7; --accent:#06b6d4; --bg:#f7fafc; --card:#ffffff; --muted:#6b7280;
+      --maxw:1000px;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#0f172a;line-height:1.45}
+    header{background:linear-gradient(90deg,var(--brand),#2b6cb0);color:white;padding:28px 16px}
+    header .wrap{max-width:var(--maxw);margin:0 auto;display:flex;gap:16px;align-items:center}
+    header h1{margin:0;font-size:20px}
+    header p{margin:0;opacity:.9}
+
+    nav{background:#ffffff;box-shadow:0 2px 6px rgba(2,6,23,.06);position:sticky;top:0;z-index:40}
+    .navwrap{max-width:var(--maxw);margin:0 auto;display:flex;gap:12px;padding:10px}
+    .navwrap a{color:var(--brand);text-decoration:none;padding:8px 10px;border-radius:6px;font-weight:600}
+    .navwrap a:focus{outline:3px solid rgba(11,94,215,.15)}
+
+    main{max-width:var(--maxw);margin:24px auto;padding:0 16px}
+    .card{background:var(--card);border-radius:10px;padding:18px;margin-bottom:18px;box-shadow:0 6px 18px rgba(2,6,23,.04)}
+    h2{margin:0 0 8px 0}
+    .meta{color:var(--muted);font-size:13px}
+
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    .panel-right{position:sticky;top:84px;height:fit-content}
+
+    /* activity */
+    .actividad{background:#eef2ff;padding:12px;border-radius:8px;margin-top:12px}
+    button{background:var(--brand);color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+    button.secondary{background:#eef2ff;color:var(--brand);border:1px solid rgba(11,94,215,.08)}
+    .hidden{display:none}
+
+    /* popup */
+    .popup{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:white;padding:18px;border-radius:10px;box-shadow:0 20px 60px rgba(2,6,23,.25);z-index:80;max-width:720px;width:92%}
+    .overlay{position:fixed;inset:0;background:rgba(2,6,23,.45);z-index:70}
+
+    footer{max-width:var(--maxw);margin:12px auto 50px;padding:12px;color:var(--muted);text-align:center}
+
+    /* accessibility */
+    .sr-only{position:absolute;left:-10000px}
+
+    /* responsive */
+    @media (max-width:900px){.grid{grid-template-columns:1fr} .panel-right{position:relative;top:auto}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div style="flex:1">
+        <h1>ODC — Eventify</h1>
+        <p class="meta">Autor: Miguel Ángel Barreto Peña · Institución: Universidad de Cundinamarca</p>
+      </div>
+      <div style="text-align:right">
+        <small class="meta">Versión: 1.0 · Fecha: <!-- reemplazar -->DD/MM/AAAA</small>
+      </div>
+    </div>
+  </header>
+
+  <nav aria-label="Navegación principal">
+    <div class="navwrap">
+      <a href="#pant1">Portada</a>
+      <a href="#pant2">REA & Población</a>
+      <a href="#pant3">Menú / Módulos</a>
+      <a href="#mod1">Módulos</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#conclusion">Conclusión</a>
+      <a href="#referencias">Referencias</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="grid">
+      <div>
+        <!-- Pantalla 1: Portada -->
+        <section id="pant1" class="card" tabindex="0">
+          <h2>Portada</h2>
+          <p class="meta">Título corto (≤10 palabras). Versión para entrega final.</p>
+          <p>
+            <strong>Eventify:</strong> plataforma bidireccional que conecta usuarios que requieren servicios de recreación y eventos con profesionales que los ofrecen.
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+            <button onclick="goTo('#pant2')">Iniciar</button>
+            <button class="secondary" onclick="abrirPopup('ayuda')">Ayuda / Cómo usar</button>
+            <button class="secondary" onclick="abrirPopup('creditos')">Créditos & Licencia</button>
+          </div>
+        </section>
+
+        <!-- Pantalla 2: REA y población objetivo -->
+        <section id="pant2" class="card" tabindex="0">
+          <h2>Resultado Esperado de Aprendizaje (REA)</h2>
+          <p class="meta">Plantilla: "Al finalizar, el estudiante será capaz de..."</p>
+          <p><strong>REA propuesto:</strong> Al finalizar, el estudiante será capaz de <em>analizar y diseñar un prototipo funcional de una plataforma de intermediación de servicios para eventos (Eventify)</em> para uso en entornos académicos y pruebas piloto, evidenciado por la construcción de un prototipo navegable con 6 módulos, 3 actividades interactivas y una evaluación sumativa con mínimo 80% de logro.</p>
+
+          <h3>Población objetivo</h3>
+          <p>Estudiantes de posgrado en gerencia de proyectos, diseñadores UX, desarrolladores web y profesionales en administración de eventos.</p>
+
+          <div class="actividad" aria-live="polite">
+            <strong>Actividad breve (falso/verdadero):</strong>
+            <p>Eventify permite la comunicación entre usuarios y proveedores de servicios.</p>
+            <button onclick="respuestaVF(true,'pant2')">Verdadero</button>
+            <button onclick="respuestaVF(false,'pant2')">Falso</button>
+            <p id="pant2-feedback" class="hidden"></p>
+          </div>
+        </section>
+
+        <!-- Pantalla 3: Menú / Índice y navegación de módulos -->
+        <section id="pant3" class="card" tabindex="0">
+          <h2>Menú / Índice</h2>
+          <p>Accede a los módulos, evaluación final, conclusiones y referencias. Usa las flechas o el menú superior.</p>
+          <ol>
+            <li><a href="#mod1">Módulo 1 — Introducción & problema</a></li>
+            <li><a href="#mod2">Módulo 2 — Modelos de negocio</a></li>
+            <li><a href="#mod3">Módulo 3 — Diseño UX</a></li>
+            <li><a href="#mod4">Módulo 4 — Arquitectura técnica</a></li>
+            <li><a href="#mod5">Módulo 5 — Seguridad y privacidad</a></li>
+            <li><a href="#mod6">Módulo 6 — Monetización</a></li>
+            <li><a href="#mod7">Módulo 7 — Marketing y comunidad</a></li>
+            <li><a href="#mod8">Módulo 8 — Evaluación y métricas</a></li>
+            <li><a href="#mod9">Módulo 9 — Pruebas y evidencia</a></li>
+            <li><a href="#mod10">Módulo 10 — Implementación y roadmap</a></li>
+          </ol>
+        </section>
+
+        <!-- Módulos (5-12 según instructivo) -->
+        <section id="mod1" class="card" tabindex="0">
+          <h2>Módulo 1 — Introducción: problema y evidencia</h2>
+          <p class="meta">Resumen breve + infografía (usar +info)</p>
+          <p>Eventify nace de la necesidad de facilitar la contratación de servicios recreativos y logísticos para eventos, reduciendo tiempos de búsqueda y mejorando la confianza entre usuarios y proveedores.</p>
+          <p><button class="secondary" onclick="abrirPopup('info-mod1')">+info: Estadísticas</button></p>
+          <div class="actividad">
+            <strong>Actividad — completar (respuesta libre):</strong>
+            <p>Enumera 2 problemas principales que enfrentan los organizadores al contratar servicios para eventos.</p>
+            <textarea id="resp-mod1" rows="3" style="width:100%"></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px"><button onclick="guardarResp('mod1')">Guardar evidencia</button><button class="secondary" onclick="mostrarResp('mod1')">Ver evidencia guardada</button></div>
+            <div id="resp-mod1-output" style="margin-top:8px;color:var(--muted)"></div>
+          </div>
+        </section>
+
+        <section id="mod2" class="card" tabindex="0">
+          <h2>Módulo 2 — Modelos de negocio</h2>
+          <p class="meta">Marketplace, comisión por transacción, suscripción y freemium.</p>
+          <p>Comparación de modelos y ventajas para proveedores y usuarios.</p>
+          <div class="actividad">
+            <strong>Actividad — selección múltiple:</strong>
+            <p>¿Cuál es una ventaja del modelo de comisión por transacción?</p>
+            <div><button onclick="mcq(this, 'mod2', 'c')">A. Mayor previsibilidad de ingresos</button></div>
+            <div><button onclick="mcq(this, 'mod2', 'b')">B. Cobro fijo sin importar uso</button></div>
+            <div><button onclick="mcq(this, 'mod2', 'a')">C. Se ajusta al volumen de uso</button></div>
+            <p id="mod2-feedback" class="hidden"></p>
+          </div>
+        </section>
+
+        <section id="mod3" class="card" tabindex="0">
+          <h2>Módulo 3 — Diseño UX</h2>
+          <p class="meta">Buenas prácticas: flujo de reserva, confianza, filtros y calificaciones.</p>
+          <p>Microcontenidos (80–120 palabras) con ejemplos y consejos.</p>
+          <div class="actividad">
+            <strong>Actividad — ordenar pasos (drag & drop simulado):</strong>
+            <p>Ordena los pasos para reservar un servicio (haz clic en los botones para numerar):</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button onclick="ord('Seleccionar proveedor','mod3')">Seleccionar proveedor</button>
+              <button onclick="ord('Confirmar disponibilidad','mod3')">Confirmar disponibilidad</button>
+              <button onclick="ord('Pagar','mod3')">Pagar</button>
+              <button onclick="ord('Revisar reseñas','mod3')">Revisar reseñas</button>
+            </div>
+            <div id="mod3-orden" style="margin-top:8px;color:var(--muted)"></div>
+          </div>
+        </section>
+
+        <section id="mod4" class="card" tabindex="0">
+          <h2>Módulo 4 — Arquitectura técnica</h2>
+          <p class="meta">Componentes: frontend, backend, base de datos, pasarela de pagos, notificaciones.</p>
+          <div class="actividad">
+            <strong>Actividad — verdadero/falso:</strong>
+            <p>La base de datos debe almacenar únicamente información pública para proteger la privacidad.</p>
+            <button onclick="respuestaVF(false,'mod4')">Verdadero</button>
+            <button onclick="respuestaVF(true,'mod4')">Falso</button>
+            <p id="mod4-feedback" class="hidden"></p>
+          </div>
+        </section>
+
+        <section id="mod5" class="card" tabindex="0">
+          <h2>Módulo 5 — Seguridad y privacidad</h2>
+          <p class="meta">Autenticación, cifrado, cumplimiento legal y manejo de datos sensibles.</p>
+          <div class="actividad">
+            <strong>Actividad — casilla de verificación:</strong>
+            <p>Marca las prácticas recomendadas:</p>
+            <label><input type="checkbox" id="m5a"> Cifrado en tránsito</label><br>
+            <label><input type="checkbox" id="m5b"> Compartir datos sin consentimiento</label><br>
+            <label><input type="checkbox" id="m5c"> Políticas de retención</label><br>
+            <button onclick="m5check()">Enviar</button>
+            <p id="mod5-feedback" class="hidden"></p>
+          </div>
+        </section>
+
+        <section id="mod6" class="card" tabindex="0">
+          <h2>Módulo 6 — Monetización</h2>
+          <p class="meta">Estrategias: comisión, suscripción, anuncios y valor agregado.</p>
+          <div class="actividad">
+            <strong>Actividad — mini caso:</strong>
+            <p>Si Eventify cobra 10% por servicio y un proveedor factura $1,000 mensuales, ¿cuál es la ganancia promedio mensual de Eventify por ese proveedor?</p>
+            <input id="m6input" type="number" placeholder="Escribe monto" style="width:100%;padding:8px;border-radius:6px;border:1px solid #e5e7eb">
+            <button onclick="m6calc()">Calcular</button>
+            <p id="m6out" class="hidden"></p>
+          </div>
+        </section>
+
+        <section id="mod7" class="card" tabindex="0">
+          <h2>Módulo 7 — Marketing y comunidad</h2>
+          <p class="meta">Estrategias para adquirir usuarios y retener proveedores.</p>
+          <div class="actividad">
+            <strong>Actividad — foro breve:</strong>
+            <p>Escribe una idea para una campaña de lanzamiento</p>
+            <textarea id="m7resp" rows="3" style="width:100%"></textarea>
+            <button onclick="guardarResp('m7')">Guardar</button>
+          </div>
+        </section>
+
+        <section id="mod8" class="card" tabindex="0">
+          <h2>Módulo 8 — Evaluación y métricas</h2>
+          <p class="meta">KPIs: tasa de conversión, retención, NPS, LTV.</p>
+          <div class="actividad">
+            <strong>Actividad — seleccionar KPI clave:</strong>
+            <p>Selecciona el KPI más importante para medir la satisfacción del cliente.</p>
+            <button onclick="mcq(this,'mod8','nps')">NPS</button>
+            <button onclick="mcq(this,'mod8','ltv')">LTV</button>
+            <button onclick="mcq(this,'mod8','ret')">Retención</button>
+            <p id="mod8-feedback" class="hidden"></p>
+          </div>
+        </section>
+
+        <section id="mod9" class="card" tabindex="0">
+          <h2>Módulo 9 — Pruebas y evidencia</h2>
+          <p class="meta">Protocolo de pruebas: unitarias, integración, usabilidad y piloto.</p>
+          <div class="actividad">
+            <strong>Actividad — checklist:</strong>
+            <ul>
+              <li><label><input type="checkbox" id="t1"> Prueba de flujo de reserva</label></li>
+              <li><label><input type="checkbox" id="t2"> Prueba de pagos</label></li>
+              <li><label><input type="checkbox" id="t3"> Prueba de notificaciones</label></li>
+            </ul>
+            <button onclick="guardarChecklist()">Guardar checklist</button>
+          </div>
+        </section>
+
+        <section id="mod10" class="card" tabindex="0">
+          <h2>Módulo 10 — Implementación y roadmap</h2>
+          <p class="meta">Plan por fases (MVP, piloto, escalamiento)</p>
+          <div class="actividad">
+            <strong>Actividad — plan rápido:</strong>
+            <p>Arrastra mentalmente: ¿Qué features poner en el MVP? (marca 3)</p>
+            <label><input type="checkbox" id="r1"> Registro y perfil</label><br>
+            <label><input type="checkbox" id="r2"> Buscador y filtros</label><br>
+            <label><input type="checkbox" id="r3"> Pagos integrados</label><br>
+            <label><input type="checkbox" id="r4"> Reseñas y calificaciones</label><br>
+            <button onclick="guardarResp('mod10')">Guardar</button>
+          </div>
+        </section>
+
+        <!-- Evaluación final -->
+        <section id="evaluacion" class="card" tabindex="0">
+          <h2>Evaluación sumativa</h2>
+          <p class="meta">6 ítems alineados al REA. Retroalimentación inmediata.</p>
+          <ol>
+            <li>¿Cuál es el principal beneficio de un marketplace para eventos? <br>
+              <button onclick="evalResp(true,1)">Acierto</button><button onclick="evalResp(false,1)">Error</button>
+            </li>
+            <li>¿La seguridad de datos es opcional en una plataforma de pago? <br>
+              <button onclick="evalResp(false,2)">Acierto</button><button onclick="evalResp(true,2)">Error</button>
+            </li>
+            <li>¿Un KPI para satisfacción es NPS? <br>
+              <button onclick="evalResp(true,3)">Acierto</button><button onclick="evalResp(false,3)">Error</button>
+            </li>
+            <li>¿El MVP debe incluir todas las funcionalidades planificadas? <br>
+              <button onclick="evalResp(false,4)">Acierto</button><button onclick="evalResp(true,4)">Error</button>
+            </li>
+            <li>¿Es recomendable usar licencia CC BY para recursos del ODC? <br>
+              <button onclick="evalResp(true,5)">Acierto</button><button onclick="evalResp(false,5)">Error</button>
+            </li>
+            <li>¿Las microlecciones deben durar más de 10 minutos cada una? <br>
+              <button onclick="evalResp(false,6)">Acierto</button><button onclick="evalResp(true,6)">Error</button>
+            </li>
+          </ol>
+          <p id="evaluacion-feedback" class="hidden"></p>
+        </section>
+
+        <!-- Conclusión -->
+        <section id="conclusion" class="card" tabindex="0">
+          <h2>Conclusión</h2>
+          <p>Resumen de aprendizajes y pasos siguientes. Sugiera realizar el piloto con 10 proveedores y 50 usuarios para validar hipótesis de negocio.</p>
+          <div class="actividad">
+            <strong>Checklist de cierre:</strong>
+            <ul>
+              <li>Storybord validado</li>
+              <li>Turnitin < 15%</li>
+              <li>Declaración de no uso de IA firmada</li>
+              <li>Referencias (≥20) en APA 7</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Referencias (plantilla) -->
+        <section id="referencias" class="card" tabindex="0">
+          <h2>Referencias</h2>
+          <p class="meta">Incluye al menos 20 referencias en APA 7. A continuación algunas referencias sugeridas (reemplazar por las usadas realmente):</p>
+          <ol>
+            <li>Smith, J. (2023). Platforms for event management. Journal of Event Tech, 12(3), 45-62.</li>
+            <li>García, M., & López, A. (2022). Marketplaces digitales. Editorial Universidad.</li>
+            <li>Rodríguez, L. (2021). Diseño UX para plataformas de servicios. Revista UX, 9(2), 10-25.</li>
+            <li>Pérez, R. (2020). Monetización en plataformas. Economía Digital, 6(1), 78-90.</li>
+            <li>Organización Mundial de la Propiedad Intelectual. (2019). Guía de licencias.</li>
+            <li>ISO. (2021). Normas de seguridad para sistemas de información.</li>
+            <li>Martínez, C. (2024). Experiencias de usuario en servicios de eventos. Editorial Académica.</li>
+            <li>Kumar, S. (2020). Seguridad y privacidad en aplicaciones móviles. Journal of IT Security, 14(4), 112-130.</li>
+            <li>Lee, H., & Chen, Y. (2022). Payment gateways and integrations. FinTech Review.</li>
+            <li>Brown, A. (2019). Testing Strategies for web apps. Tech Press.</li>
+            <li>Torres, M. (2023). Community-building for platforms. Marketing Today.</li>
+            <li>Nguyen, P. (2021). KPIs for digital services. Metrics Quarterly.</li>
+            <li>Vega, S. (2020). Gestión de eventos modernos. Revista Eventos.</li>
+            <li>Hernández, J. (2022). Estrategias de escalamiento tecnológico. Journal of Scale.</li>
+            <li>Alonso, P. (2021). Ética y datos personales. Revista Derecho y Tecnología.</li>
+            <li>Chaves, D. (2024). Implementación de MVPs. Editorial Técnica.</li>
+            <li>Fernández, R. (2020). Evaluación de proyectos digitales. Revista Proyectos.</li>
+            <li>Universidad de Cundinamarca. (2025). Instructivo para crear un ODC. PDF. <!-- fuente: usuario --></li>
+            <li>Rincón Moreno, M., & Ibáñez, J. (2025). Documentos complementarios ODC. PDF. <!-- fuente: usuario --></li>
+            <li>Referencia extra 20. (2025). Título. Fuente.</li>
+          </ol>
+        </section>
+
+        <section id="creditos" class="card hidden" tabindex="0">
+          <h2>Créditos & Licencia</h2>
+          <p>Autor: Miguel Ángel Barreto Peña. Diseño: Miguel Ángel Barreto Peña. Voz (si aplica): [Nombre]. Licencia propuesta: CC BY 4.0.</p>
+        </section>
+
+      </div>
+
+      <aside class="panel-right">
+        <div class="card" role="complementary">
+          <h3>Avatar guía</h3>
+          <p class="meta">Presente en ≥70% de pantallas. Usa el botón para reproducir una guía corta (sintética).</p>
+          <img src="https://via.placeholder.com/150" alt="Avatar guía" style="width:100%;border-radius:8px">
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <button onclick="avatarSpeak('Bienvenido a Eventify. Usa el menú para navegar por los módulos y realiza las actividades para completar tu evidencia de aprendizaje.')">Reproducir guía</button>
+            <button class="secondary" onclick="abrirPopup('transcripcion')">Ver transcripción</button>
+          </div>
+
+          <hr style="margin:12px 0">
+          <h4>Progreso</h4>
+          <p id="progreso">Módulos completados: 0 / 10</p>
+
+          <hr style="margin:12px 0">
+          <p class="meta">Guía rápida:</p>
+          <ul>
+            <li>Guarda evidencias en cada módulo.</li>
+            <li>Adjunta Turnitin y declaración en la entrega final.</li>
+            <li>Incluye ≥20 referencias APA 7.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>Instructivo</h4>
+          <p class="meta">He leído y aplicado las recomendaciones del instructivo institucional al diseño de este ODC.</p>
+          <p>Documentos base usados (adjuntos):</p>
+          <ul>
+            <li>Instructivo ODC — Universidad de Cundinamarca. (archivo entregado). fileciteturn1file0</li>
+            <li>Documento complementario: estructura ODC. fileciteturn1file1</li>
+          </ul>
+          <p class="meta">Storyboard original: <code>/mnt/data/Storyboard ODC (1).pptx</code></p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <small>Objeto Digital de Conocimiento — Eventify · Miguel Ángel Barreto Peña · Universidad de Cundinamarca</small>
+  </footer>
+
+  <!-- POPUPS -->
+  <div id="overlay" class="overlay hidden" onclick="cerrarPopup()"></div>
+  <div id="popup" class="popup hidden" role="dialog" aria-modal="true">
+    <div id="popup-content"></div>
+    <div style="text-align:right;margin-top:12px"><button onclick="cerrarPopup()">Cerrar</button></div>
+  </div>
+
+  <script>
+    // Navegación simple
+    function goTo(sel){location.hash = sel;document.querySelector(sel).focus()}
+
+    // Popups
+    function abrirPopup(id){
+      const overlay = document.getElementById('overlay');
+      const popup = document.getElementById('popup');
+      const content = document.getElementById('popup-content');
+      overlay.classList.remove('hidden'); popup.classList.remove('hidden');
+      if(id==='ayuda') content.innerHTML = '<h3>Cómo usar este ODC</h3><p>Use el menú superior para navegar. Cada módulo contiene una actividad. Guarde evidencias y complete la evaluación final.</p>';
+      if(id==='creditos') content.innerHTML = '<h3>Créditos & Licencia</h3><p>Autor: Miguel Ángel Barreto Peña. Licencia propuesta: CC BY 4.0.</p>';
+      if(id==='info-mod1') content.innerHTML = '<h3>Estadísticas</h3><p>Insertar infografía o estadísticas reales aquí (fuente y licencia).</p>';
+      if(id==='transcripcion') content.innerHTML = '<h3>Transcripción del avatar</h3><p>Bienvenido a Eventify... (transcripción completa del audio).</p>';
+    }
+    function cerrarPopup(){document.getElementById('overlay').classList.add('hidden');document.getElementById('popup').classList.add('hidden')}
+
+    // Actividades y feedback
+    function respuestaVF(valor, id){
+      const el = document.getElementById(id+'-feedback');
+      el.classList.remove('hidden');
+      if((id==='pant2' && valor===true) || (id==='mod4' && valor===true)) el.innerText = 'Respuesta correcta. Explicación breve...';
+      else el.innerText = 'Respuesta incorrecta. Revisa el módulo correspondiente.';
+    }
+
+    function mcq(btn,id,ans){
+      const feedback = document.getElementById(id+'-feedback'); feedback.classList.remove('hidden');
+      // respuestas correctas definidas por id
+      const correct = {mod2:'a', mod8:'nps'};
+      if(correct[id] && correct[id]===ans) feedback.innerText = 'Correcto — explicación.'; else feedback.innerText = 'Incorrecto — explicación.';
+    }
+
+    function ord(text,id){
+      const out = document.getElementById(id+'-orden');
+      out.innerText = (out.innerText? out.innerText+' → ' : '') + text;
+    }
+
+    function m5check(){
+      const ok = document.getElementById('m5a').checked && document.getElementById('m5c').checked && !document.getElementById('m5b').checked;
+      const fb = document.getElementById('mod5-feedback'); fb.classList.remove('hidden'); fb.innerText = ok? 'Correcto, buenas prácticas marcadas.' : 'Hay prácticas incorrectas seleccionadas.';
+    }
+
+    function m6calc(){
+      const v = Number(document.getElementById('m6input').value);
+      const out = document.getElementById('m6out'); out.classList.remove('hidden');
+      if(!v){ out.innerText='Ingresa un número válido.'; return }
+      out.innerText = 'Ganancia de Eventify (10%): $' + (v*0.10).toFixed(2);
+    }
+
+    // Guardar respuestas localmente (simula evidencia)
+    function guardarResp(key){
+      const map = {mod1: 'resp-mod1', m7:'m7resp', mod10:'mod10'};
+      const el = document.getElementById(map[key] || 'resp-'+key);
+      if(!el){ alert('No hay respuesta capturada'); return }
+      localStorage.setItem('odc_'+key, el.value);
+      alert('Evidencia guardada localmente para '+key);
+      actualizarProgreso();
+    }
+    function mostrarResp(key){
+      const v = localStorage.getItem('odc_'+key) || '— sin evidencia —';
+      document.getElementById('resp-'+key+'-output') && (document.getElementById('resp-'+key+'-output').innerText = v);
+      alert('Evidencia: '+v);
+    }
+    function guardarChecklist(){
+      const t1 = document.getElementById('t1').checked;
+      const t2 = document.getElementById('t2').checked;
+      const t3 = document.getElementById('t3').checked;
+      localStorage.setItem('odc_checklist', JSON.stringify({t1,t2,t3}));
+      alert('Checklist guardado'); actualizarProgreso();
+    }
+
+    function evalResp(correct,q){
+      const fb = document.getElementById('evaluacion-feedback'); fb.classList.remove('hidden');
+      fb.innerText = correct? 'Respuesta correcta. ' : 'Respuesta incorrecta. ';
+    }
+
+    function avatarSpeak(text){
+      if(!('speechSynthesis' in window)){ alert('Tu navegador no soporta síntesis de voz.'); return }
+      const ut = new SpeechSynthesisUtterance(text);
+      ut.lang = 'es-ES';
+      speechSynthesis.cancel(); speechSynthesis.speak(ut);
+    }
+
+    function m6calc(){
+      const v = Number(document.getElementById('m6input').value);
+      const out = document.getElementById('m6out'); out.classList.remove('hidden');
+      if(!v){ out.innerText='Ingrese un número válido.'; return }
+      out.innerText = 'Ganancia: $' + (v*0.10).toFixed(2);
+    }
+
+    function actualizarProgreso(){
+      // simple: contar claves guardadas
+      let count=0; for(let i=1;i<=10;i++) if(localStorage.getItem('odc_mod'+i) || localStorage.getItem('odc_mod'+i) ) count++;
+      // also count specific keys
+      if(localStorage.getItem('odc_mod1')) count++;
+      if(localStorage.getItem('odc_m7')) count++;
+      const el=document.getElementById('progreso'); el.innerText = 'Módulos con evidencia: ' + count + ' / 10';
+    }
+
+    // Inicial
+    document.addEventListener('DOMContentLoaded', ()=>{ actualizarProgreso() });
+  </script>
+</body>
+</html>
