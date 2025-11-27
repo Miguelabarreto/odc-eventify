@@ -16,7 +16,7 @@
     header{background:linear-gradient(90deg,var(--brand),#2b6cb0);color:white;padding:28px 16px}
     header .wrap{max-width:var(--maxw);margin:0 auto;display:flex;gap:16px;align-items:center}
     header h1{margin:0;font-size:20px}
-    header p{margin:0;opacity:.9}
+    header p{margin:0;opacity:.9;color:#ffcc00;}
 
     nav{background:#ffffff;box-shadow:0 2px 6px rgba(2,6,23,.06);position:sticky;top:0;z-index:40}
     .navwrap{max-width:var(--maxw);margin:0 auto;display:flex;gap:12px;padding:10px}
@@ -55,6 +55,7 @@
     <div class="wrap">
       <div style="flex:1">
         <h1>ODC — Eventify</h1>
+
         <p class="meta">Autor: Miguel Ángel Barreto Peña · Institución: Universidad de Cundinamarca</p>
       </div>
       <div style="text-align:right">
@@ -345,7 +346,10 @@
         <div class="card" role="complementary">
           <h3>Avatar guía</h3>
           <p class="meta">Presente en ≥70% de pantallas. Usa el botón para reproducir una guía corta (sintética).</p>
-          <img src="https://via.placeholder.com/150" alt="Avatar guía" style="width:100%;border-radius:8px">
+         <img id="avatarHabla" src="./avatarbocac.png" alt="Avatar guía" style="width:100%;border-radius:8px">
+
+           
+     
           <div style="margin-top:8px;display:flex;gap:8px">
             <button onclick="avatarSpeak('Bienvenido a Eventify. Usa el menú para navegar por los módulos y realiza las actividades para completar tu evidencia de aprendizaje.')">Reproducir guía</button>
             <button class="secondary" onclick="abrirPopup('transcripcion')">Ver transcripción</button>
@@ -390,6 +394,90 @@
   </div>
 
   <script>
+    /* ---------- PRELOAD & DEBUG ---------- */
+const IMG_CERRADA = "./avatarbocac.png";
+const IMG_ABIERTA = "./imagenbocaa.png";
+const avatarEl = document.getElementById("avatarHabla");
+
+// Preload y comprobación
+const _imgC = new Image();
+const _imgA = new Image();
+_imgC.src = IMG_CERRADA;
+_imgA.src = IMG_ABIERTA;
+_imgC.onload = () => console.log("Avatar cerrado cargado:", IMG_CERRADA);
+_imgA.onload = () => console.log("Avatar abierto cargado:", IMG_ABIERTA);
+_imgC.onerror = () => console.error("No se pudo cargar (cerrada):", IMG_CERRADA);
+_imgA.onerror = () => console.error("No se pudo cargar (abierta):", IMG_ABIERTA);
+
+/* ---------- FUNCION ROBUSTA avatarSpeak ---------- */
+function avatarSpeak(text){
+  // existencia del avatar
+  const avatar = document.getElementById("avatarHabla");
+  if(!avatar){
+    console.error("No existe el elemento #avatarHabla en el DOM.");
+    return;
+  }
+
+  // comprobar que las imágenes preloadearon (esto no bloquea, solo avisa)
+  if(!_imgC.complete) console.warn("Imagen cerrada aún no cargada.");
+  if(!_imgA.complete) console.warn("Imagen abierta aún no cargada.");
+
+  if(!('speechSynthesis' in window)){
+    alert('Tu navegador no soporta síntesis de voz.');
+    console.error("speechSynthesis no disponible.");
+    return;
+  }
+
+  // crear utterance
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'es-ES';
+
+  // variable de control y timer por si onend no se dispara
+  let abrir = true;
+  let intervalo = null;
+  let safetyTimeout = null;
+
+  // cuando comience la reproducción (más fiable que empezar inmediatamente)
+  utter.onstart = () => {
+    console.log("speechSynthesis ONSTART -> iniciar animación boca");
+    // asegurar que empiece con boca abierta al inicio
+    avatar.src = IMG_ABIERTA;
+
+    // alternar cada 140-220 ms según quieras la velocidad (ajusta)
+    intervalo = setInterval(() => {
+      avatar.src = abrir ? IMG_ABIERTA : IMG_CERRADA;
+      abrir = !abrir;
+    }, 180);
+
+    // safety: si por alguna razón onend no llega, cortar después de 2x duración estimada (60s)
+    safetyTimeout = setTimeout(() => {
+      console.warn("Safety timeout: forzando cierre de boca.");
+      clearInterval(intervalo);
+      avatar.src = IMG_CERRADA;
+    }, 120000); // 2 minutos por si acaso
+  };
+
+  utter.onend = () => {
+    console.log("speechSynthesis ONEND -> detener animación");
+    if(intervalo) clearInterval(intervalo);
+    if(safetyTimeout) clearTimeout(safetyTimeout);
+    avatar.src = IMG_CERRADA;
+  };
+
+  utter.onerror = (e) => {
+    console.error("speechSynthesis ERROR:", e);
+    if(intervalo) clearInterval(intervalo);
+    if(safetyTimeout) clearTimeout(safetyTimeout);
+    avatar.src = IMG_CERRADA;
+  };
+
+  // cancelar cualquier voz previa y reproducir
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utter);
+}
+
+
+
     // Navegación simple
     function goTo(sel){location.hash = sel;document.querySelector(sel).focus()}
 
